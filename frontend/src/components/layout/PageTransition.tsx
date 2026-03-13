@@ -9,7 +9,7 @@ const pageVariants = {
 
 const pageTransition = {
   duration: 0.15,
-  ease: "easeOut",
+  ease: "easeOut" as const,
 }
 
 export function PageTransition({ children }: { children: ReactNode }) {
