@@ -1,0 +1,27 @@
+{
+  "version": "5",
+  "dialect": "pg",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1773213472216,
+      "tag": "0000_common_iron_monger",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1773216074841,
+      "tag": "0001_lucky_prodigy",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1773303383310,
+      "tag": "0002_lonely_big_bertha",
+      "breakpoints": true
+    }
+  ]
+}

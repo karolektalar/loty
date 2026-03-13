@@ -1,0 +1,190 @@
+{
+  "originCode": "WAW",
+  "continents": [
+    {
+      "name": "Polska",
+      "destinations": [
+        { "code": "WAW", "city": "Warszawa", "country": "Polska" },
+        { "code": "BZG", "city": "Bydgoszcz", "country": "Polska" },
+        { "code": "GDN", "city": "Gdansk", "country": "Polska" },
+        { "code": "KTW", "city": "Katowice", "country": "Polska" },
+        { "code": "KRK", "city": "Krakow", "country": "Polska" },
+        { "code": "LUZ", "city": "Lublin", "country": "Polska" },
+        { "code": "POZ", "city": "Poznan", "country": "Polska" },
+        { "code": "RZE", "city": "Rzeszow", "country": "Polska" },
+        { "code": "SZZ", "city": "Szczecin", "country": "Polska" },
+        { "code": "WRO", "city": "Wroclaw", "country": "Polska" },
+        { "code": "IEG", "city": "Zielona Gora", "country": "Polska" }
+      ]
+    },
+    {
+      "name": "Europa Zachodnia",
+      "destinations": [
+        { "code": "AMS", "city": "Amsterdam", "country": "Holandia" },
+        { "code": "EIN", "city": "Eindhoven", "country": "Holandia" },
+        { "code": "BRU", "city": "Bruksela", "country": "Belgia" },
+        { "code": "CRL", "city": "Charleroi", "country": "Belgia" },
+        { "code": "CDG", "city": "Paryz Charles de Gaulle", "country": "Francja" },
+        { "code": "ORY", "city": "Paryz Orly", "country": "Francja" },
+        { "code": "NCE", "city": "Nicea", "country": "Francja" },
+        { "code": "LYS", "city": "Lyon", "country": "Francja" },
+        { "code": "SXB", "city": "Strasburg", "country": "Francja" },
+        { "code": "GNB", "city": "Grenoble", "country": "Francja" },
+        { "code": "FRA", "city": "Frankfurt", "country": "Niemcy" },
+        { "code": "MUC", "city": "Monachium", "country": "Niemcy" },
+        { "code": "DUS", "city": "Dusseldorf", "country": "Niemcy" },
+        { "code": "HAM", "city": "Hamburg", "country": "Niemcy" },
+        { "code": "BER", "city": "Berlin", "country": "Niemcy" },
+        { "code": "STR", "city": "Stuttgart", "country": "Niemcy" },
+        { "code": "ZRH", "city": "Zurych", "country": "Szwajcaria" },
+        { "code": "GVA", "city": "Genewa", "country": "Szwajcaria" },
+        { "code": "BSL", "city": "Bazylea", "country": "Szwajcaria" },
+        { "code": "LUX", "city": "Luksemburg", "country": "Luksemburg" },
+        { "code": "LHR", "city": "Londyn Heathrow", "country": "Wielka Brytania" },
+        { "code": "LTN", "city": "Londyn Luton", "country": "Wielka Brytania" },
+        { "code": "MAN", "city": "Manchester", "country": "Wielka Brytania" },
+        { "code": "LPL", "city": "Liverpool", "country": "Wielka Brytania" },
+        { "code": "LBA", "city": "Leeds", "country": "Wielka Brytania" },
+        { "code": "DUB", "city": "Dublin", "country": "Irlandia" }
+      ]
+    },
+    {
+      "name": "Europa Poludniowa",
+      "destinations": [
+        { "code": "BCN", "city": "Barcelona", "country": "Hiszpania" },
+        { "code": "MAD", "city": "Madryt", "country": "Hiszpania" },
+        { "code": "AGP", "city": "Malaga", "country": "Hiszpania" },
+        { "code": "VLC", "city": "Walencja", "country": "Hiszpania" },
+        { "code": "ALC", "city": "Alicante", "country": "Hiszpania" },
+        { "code": "SVQ", "city": "Sewilla", "country": "Hiszpania" },
+        { "code": "PMI", "city": "Palma de Mallorca", "country": "Hiszpania" },
+        { "code": "TFS", "city": "Teneryfa", "country": "Hiszpania" },
+        { "code": "FUE", "city": "Fuerteventura", "country": "Hiszpania" },
+        { "code": "FCO", "city": "Rzym Fiumicino", "country": "Wlochy" },
+        { "code": "MXP", "city": "Mediolan Malpensa", "country": "Wlochy" },
+        { "code": "BGY", "city": "Mediolan Bergamo", "country": "Wlochy" },
+        { "code": "NAP", "city": "Neapol", "country": "Wlochy" },
+        { "code": "VCE", "city": "Wenecja", "country": "Wlochy" },
+        { "code": "BLQ", "city": "Bolonia", "country": "Wlochy" },
+        { "code": "CTA", "city": "Katania", "country": "Wlochy" },
+        { "code": "BRI", "city": "Bari", "country": "Wlochy" },
+        { "code": "TRN", "city": "Turyn", "country": "Wlochy" },
+        { "code": "VRN", "city": "Werona", "country": "Wlochy" },
+        { "code": "SUF", "city": "Lamezia Terme", "country": "Wlochy" },
+        { "code": "GOA", "city": "Genua", "country": "Wlochy" },
+        { "code": "BZO", "city": "Bolzano", "country": "Wlochy" },
+        { "code": "LIS", "city": "Lizbona", "country": "Portugalia" },
+        { "code": "FNC", "city": "Funchal (Madera)", "country": "Portugalia" },
+        { "code": "ATH", "city": "Ateny", "country": "Grecja" },
+        { "code": "SKG", "city": "Saloniki", "country": "Grecja" },
+        { "code": "IST", "city": "Stambuł", "country": "Turcja" },
+        { "code": "AYT", "city": "Antalya", "country": "Turcja" },
+        { "code": "ESB", "city": "Ankara", "country": "Turcja" },
+        { "code": "ADB", "city": "Izmir", "country": "Turcja" },
+        { "code": "MLA", "city": "Malta", "country": "Malta" },
+        { "code": "LCA", "city": "Larnaka", "country": "Cypr" },
+        { "code": "PFO", "city": "Pafos", "country": "Cypr" }
+      ]
+    },
+    {
+      "name": "Europa Polnocna",
+      "destinations": [
+        { "code": "CPH", "city": "Kopenhaga", "country": "Dania" },
+        { "code": "BLL", "city": "Billund", "country": "Dania" },
+        { "code": "ARN", "city": "Sztokholm Arlanda", "country": "Szwecja" },
+        { "code": "NYO", "city": "Sztokholm Skavsta", "country": "Szwecja" },
+        { "code": "GOT", "city": "Goteborg", "country": "Szwecja" },
+        { "code": "OSL", "city": "Oslo", "country": "Norwegia" },
+        { "code": "TRF", "city": "Sandefjord", "country": "Norwegia" },
+        { "code": "HEL", "city": "Helsinki", "country": "Finlandia" },
+        { "code": "KEF", "city": "Reykjavik", "country": "Islandia" },
+        { "code": "TLL", "city": "Tallin", "country": "Estonia" },
+        { "code": "RIX", "city": "Ryga", "country": "Lotwa" },
+        { "code": "VNO", "city": "Wilno", "country": "Litwa" }
+      ]
+    },
+    {
+      "name": "Europa Wschodnia",
+      "destinations": [
+        { "code": "VIE", "city": "Wiedeń", "country": "Austria" },
+        { "code": "INN", "city": "Innsbruck", "country": "Austria" },
+        { "code": "BUD", "city": "Budapeszt", "country": "Wegry" },
+        { "code": "PRG", "city": "Praga", "country": "Czechy" },
+        { "code": "OSR", "city": "Ostrawa", "country": "Czechy" },
+        { "code": "KSC", "city": "Koszyce", "country": "Slowacja" },
+        { "code": "OTP", "city": "Bukareszt", "country": "Rumunia" },
+        { "code": "CLJ", "city": "Kluż-Napoka", "country": "Rumunia" },
+        { "code": "OMR", "city": "Oradea", "country": "Rumunia" },
+        { "code": "SOF", "city": "Sofia", "country": "Bulgaria" },
+        { "code": "BEG", "city": "Belgrad", "country": "Serbia" },
+        { "code": "ZAG", "city": "Zagrzeb", "country": "Chorwacja" },
+        { "code": "SPU", "city": "Split", "country": "Chorwacja" },
+        { "code": "DBV", "city": "Dubrownik", "country": "Chorwacja" },
+        { "code": "LJU", "city": "Lublana", "country": "Slowenia" },
+        { "code": "RMO", "city": "Kiszyniow", "country": "Moldawia" },
+        { "code": "SJJ", "city": "Sarajewo", "country": "Bosnia i Hercegowina" },
+        { "code": "TGD", "city": "Podgorica", "country": "Czarnogora" },
+        { "code": "SKP", "city": "Skopje", "country": "Macedonia Polnocna" },
+        { "code": "TIA", "city": "Tirana", "country": "Albania" }
+      ]
+    },
+    {
+      "name": "Kaukaz i Azja Srodkowa",
+      "destinations": [
+        { "code": "TBS", "city": "Tbilisi", "country": "Gruzja" },
+        { "code": "KUT", "city": "Kutaisi", "country": "Gruzja" },
+        { "code": "EVN", "city": "Erewan", "country": "Armenia" },
+        { "code": "GYD", "city": "Baku", "country": "Azerbejdzan" },
+        { "code": "NQZ", "city": "Astana", "country": "Kazachstan" },
+        { "code": "TAS", "city": "Taszkent", "country": "Uzbekistan" }
+      ]
+    },
+    {
+      "name": "Bliski Wschod",
+      "destinations": [
+        { "code": "TLV", "city": "Tel Awiw", "country": "Izrael" },
+        { "code": "DXB", "city": "Dubaj", "country": "ZEA" },
+        { "code": "AUH", "city": "Abu Zabi", "country": "ZEA" },
+        { "code": "SHJ", "city": "Szardza", "country": "ZEA" },
+        { "code": "DOH", "city": "Doha", "country": "Katar" },
+        { "code": "RUH", "city": "Rijad", "country": "Arabia Saudyjska" },
+        { "code": "BEY", "city": "Bejrut", "country": "Liban" }
+      ]
+    },
+    {
+      "name": "Azja",
+      "destinations": [
+        { "code": "NRT", "city": "Tokio Narita", "country": "Japonia" },
+        { "code": "ICN", "city": "Seul Incheon", "country": "Korea Poludniowa" },
+        { "code": "PEK", "city": "Pekin", "country": "Chiny" },
+        { "code": "DEL", "city": "Delhi", "country": "Indie" },
+        { "code": "BOM", "city": "Mumbaj", "country": "Indie" },
+        { "code": "BKK", "city": "Bangkok", "country": "Tajlandia" },
+        { "code": "ISB", "city": "Islamabad", "country": "Pakistan" }
+      ]
+    },
+    {
+      "name": "Ameryka Polnocna",
+      "destinations": [
+        { "code": "JFK", "city": "Nowy Jork JFK", "country": "USA" },
+        { "code": "EWR", "city": "Nowy Jork Newark", "country": "USA" },
+        { "code": "ORD", "city": "Chicago", "country": "USA" },
+        { "code": "LAX", "city": "Los Angeles", "country": "USA" },
+        { "code": "MIA", "city": "Miami", "country": "USA" },
+        { "code": "SFO", "city": "San Francisco", "country": "USA" },
+        { "code": "YYZ", "city": "Toronto", "country": "Kanada" }
+      ]
+    },
+    {
+      "name": "Afryka",
+      "destinations": [
+        { "code": "CAI", "city": "Kair", "country": "Egipt" },
+        { "code": "HRG", "city": "Hurghada", "country": "Egipt" },
+        { "code": "RMF", "city": "Marsa Alam", "country": "Egipt" },
+        { "code": "SSH", "city": "Szarm el-Szejk", "country": "Egipt" },
+        { "code": "RAK", "city": "Marrakesz", "country": "Maroko" },
+        { "code": "AGA", "city": "Agadir", "country": "Maroko" }
+      ]
+    }
+  ]
+}
