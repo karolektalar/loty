@@ -1,130 +1,73 @@
-import { Badge } from "@/components/ui/badge";
-import { formatPrice, formatDuration } from "@/lib/utils";
-import { useSearchStore } from "@/stores/search";
-import type { Flight } from "@loty/shared";
+import { ExternalLink } from "lucide-react"
+import { FlightCard } from "./FlightCard"
+import { formatPrice } from "@/lib/utils"
+import type { Flight } from "@loty/shared"
 
 interface FlightTableProps {
-  flights: Flight[];
+  flights: Flight[]
+  filters: {
+    bestPerDestination: boolean
+    sortBy: string
+  }
 }
 
-export function FlightTable({ flights }: FlightTableProps) {
-  const { filters } = useSearchStore();
-  const compact = filters.bestPerDestination;
-
+export function FlightTable({ flights, filters }: FlightTableProps) {
   if (flights.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
-        Brak lotow pasujacych do filtrow
+      <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+        <p className="text-sm">Brak lotów pasujących do filtrów</p>
       </div>
-    );
+    )
   }
 
-  if (compact) {
+  // Find cheapest flight for "best deal" badge
+  const cheapestPrice = Math.min(...flights.map((f) => f.price))
+
+  if (filters.bestPerDestination) {
+    // Compact grid mode
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b">
-              <th className="text-left p-3 font-medium">Destynacja</th>
-              <th className="text-right p-3 font-medium">Cena</th>
-              <th className="text-center p-3 font-medium">Link</th>
-            </tr>
-          </thead>
-          <tbody>
-            {flights.map((flight) => (
-              <tr key={flight.id} className="border-b hover:bg-muted/50 transition-colors">
-                <td className="p-3">
-                  <span className="font-medium">{flight.destinationCity}</span>
-                  {flight.destinationCountry && (
-                    <span className="text-muted-foreground"> ({flight.destinationCountry})</span>
-                  )}
-                  <span className="text-xs text-muted-foreground font-mono ml-2">
-                    {flight.destinationAirportCode}
-                  </span>
-                </td>
-                <td className="p-3 text-right font-medium">
-                  {formatPrice(flight.price, flight.currency)}
-                </td>
-                <td className="p-3 text-center">
-                  {flight.bookingUrl ? (
-                    <a
-                      href={flight.bookingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline text-xs"
-                    >
-                      Szukaj
-                    </a>
-                  ) : "-"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {flights.map((flight) => (
+          <div
+            key={flight.id}
+            className="flex items-center justify-between rounded-xl border bg-card p-4 transition-all hover:border-primary/20 hover:shadow-sm"
+          >
+            <div className="flex items-baseline gap-2">
+              <span className="font-display font-bold">{flight.destinationCity}</span>
+              <span className="font-mono text-xs text-primary font-bold">{flight.destinationAirportCode}</span>
+              {flight.destinationCountry && (
+                <span className="text-xs text-muted-foreground">{flight.destinationCountry}</span>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="font-mono font-bold text-lg">{formatPrice(flight.price, flight.currency)}</span>
+              {flight.bookingUrl && (
+                <a
+                  href={flight.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:text-primary/80 transition-colors"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
-    );
+    )
   }
 
+  // Full card mode
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b">
-            <th className="text-left p-3 font-medium">Destynacja</th>
-            <th className="text-left p-3 font-medium">Linia lotnicza</th>
-            <th className="text-right p-3 font-medium">Cena</th>
-            <th className="text-center p-3 font-medium">Przesiadki</th>
-            <th className="text-right p-3 font-medium">Czas lotu</th>
-            <th className="text-left p-3 font-medium">Data</th>
-            <th className="text-center p-3 font-medium">Link</th>
-          </tr>
-        </thead>
-        <tbody>
-          {flights.map((flight) => (
-            <tr key={flight.id} className="border-b hover:bg-muted/50 transition-colors">
-              <td className="p-3">
-                <div className="font-medium">{flight.destinationCity}</div>
-                {flight.destinationCountry && (
-                  <div className="text-xs text-muted-foreground">
-                    {flight.destinationCountry}
-                  </div>
-                )}
-                <div className="text-xs text-muted-foreground font-mono">
-                  {flight.destinationAirportCode}
-                </div>
-              </td>
-              <td className="p-3">{flight.airline}</td>
-              <td className="p-3 text-right font-medium">
-                {formatPrice(flight.price, flight.currency)}
-              </td>
-              <td className="p-3 text-center">
-                <Badge variant={flight.stops === 0 ? "default" : "secondary"}>
-                  {flight.stops === 0 ? "Bezposredni" : `${flight.stops} przesiadki`}
-                </Badge>
-              </td>
-              <td className="p-3 text-right text-muted-foreground">
-                {flight.durationMinutes ? formatDuration(flight.durationMinutes) : "-"}
-              </td>
-              <td className="p-3 text-muted-foreground text-xs">
-                {flight.outboundDate && <div>Wylot: {flight.outboundDate}</div>}
-                {flight.returnDate && <div>Powrot: {flight.returnDate}</div>}
-              </td>
-              <td className="p-3 text-center">
-                {flight.bookingUrl ? (
-                  <a
-                    href={flight.bookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline text-xs"
-                  >
-                    Szukaj
-                  </a>
-                ) : "-"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-3">
+      {flights.map((flight) => (
+        <FlightCard
+          key={flight.id}
+          flight={flight}
+          isBestDeal={flight.price === cheapestPrice}
+        />
+      ))}
     </div>
-  );
+  )
 }
