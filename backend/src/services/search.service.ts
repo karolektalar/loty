@@ -1,16 +1,43 @@
 import { eq, desc, asc, sql } from "drizzle-orm";
 import type { Database } from "../db";
-import { searches, flights, analyses } from "../db/schema";
+import { searches, flights, analyses, hotels } from "../db/schema";
 import type { FlightScraperService } from "./flight-scraper.service";
+import type { HotelScraperService } from "./hotel-scraper.service";
 import type { ClaudeAnalysisService } from "./claude-analysis.service";
 import { NotFoundError } from "../utils/errors";
 import { generateDatePairs } from "../utils/date-pairs";
-import type { CreateSearchRequest, ScrapedFlight } from "@loty/shared";
+import type { CreateSearchRequest, ScrapedFlight, HotelFilters } from "@loty/shared";
+
+const SCRAPE_CONCURRENCY = 3;
+
+async function runWithConcurrency(
+  tasks: Array<() => Promise<void>>,
+  concurrency: number,
+  delay?: { min: number; max: number },
+): Promise<void> {
+  let next = 0;
+
+  async function worker() {
+    while (next < tasks.length) {
+      const i = next++;
+      await tasks[i]!();
+      if (delay && next < tasks.length) {
+        const ms = delay.min + Math.random() * (delay.max - delay.min);
+        await new Promise((r) => setTimeout(r, ms));
+      }
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker()),
+  );
+}
 
 export class SearchService {
   constructor(
     private db: Database,
     private scraper: FlightScraperService,
+    private hotelScraper: HotelScraperService,
     private analyzer: ClaudeAnalysisService,
   ) {}
 
@@ -30,6 +57,7 @@ export class SearchService {
         departureTimeAfter: params.departureTimeAfter ?? null,
         arrivalTimeBefore: params.arrivalTimeBefore ?? null,
         passengers: params.passengers ?? 1,
+        hotelFilters: params.hotelFilters ?? null,
       })
       .returning();
 
@@ -105,6 +133,28 @@ export class SearchService {
     });
   }
 
+  async getSearchHotelsPaginated(searchId: string, options: {
+    limit: number;
+    offset: number;
+  }): Promise<{ hotels: (typeof hotels.$inferSelect)[]; total: number }> {
+    const { limit, offset } = options;
+
+    const countResult = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(hotels)
+      .where(eq(hotels.searchId, searchId));
+    const total = countResult[0]?.count ?? 0;
+
+    const result = await this.db.query.hotels.findMany({
+      where: eq(hotels.searchId, searchId),
+      orderBy: asc(hotels.totalPrice),
+      limit,
+      offset,
+    });
+
+    return { hotels: result, total };
+  }
+
   async getHistory(limit = 20) {
     return this.db.query.searches.findMany({
       orderBy: desc(searches.createdAt),
@@ -127,14 +177,13 @@ export class SearchService {
         .where(eq(searches.id, searchId));
 
       let totalFlightCount = 0;
+      let completedPairs = 0;
       let successCount = 0;
 
-      for (let i = 0; i < scrapeJobs.length; i++) {
-        const job = scrapeJobs[i]!;
+      const flightTasks = scrapeJobs.map((job, i) => async () => {
         try {
           const scraped = await job();
 
-          // Apply time filters immediately
           const filtered = scraped.filter((f) => {
             if (search.departureTimeAfter && f.departureTime && f.departureTime < search.departureTimeAfter) {
               return false;
@@ -145,7 +194,6 @@ export class SearchService {
             return true;
           });
 
-          // Insert flights to DB right away so they're visible immediately
           if (filtered.length > 0) {
             const flightRecords = filtered.map((f) => ({
               searchId,
@@ -174,15 +222,14 @@ export class SearchService {
           console.error(`Scrape job ${i + 1}/${scrapeJobs.length} failed:`, err);
         }
 
+        completedPairs++;
         await this.db
           .update(searches)
-          .set({ scrapedPairs: i + 1, flightCount: totalFlightCount, updatedAt: new Date() })
+          .set({ scrapedPairs: completedPairs, flightCount: totalFlightCount, updatedAt: new Date() })
           .where(eq(searches.id, searchId));
+      });
 
-        if (i < scrapeJobs.length - 1) {
-          await new Promise((resolve) => setTimeout(resolve, 3000 + Math.random() * 2000));
-        }
-      }
+      await runWithConcurrency(flightTasks, SCRAPE_CONCURRENCY, { min: 3000, max: 5000 });
 
       if (successCount === 0 && scrapeJobs.length > 0) {
         throw new Error("All scrape jobs failed");
@@ -191,6 +238,98 @@ export class SearchService {
       if (totalFlightCount === 0) {
         await this.updateStatus(searchId, "completed");
         return;
+      }
+
+      // Hotel scraping
+      const hotelFilters = search.hotelFilters as HotelFilters | null;
+      if (hotelFilters?.enabled) {
+        await this.updateStatus(searchId, "scraping_hotels");
+
+        try {
+          const allFlights = await this.getSearchFlights(searchId);
+
+          // Group by destination, keep cheapest flight per city
+          const cheapestByCity = new Map<string, typeof allFlights[number]>();
+          for (const f of allFlights) {
+            if (!f.outboundDate || !f.returnDate) continue;
+            const existing = cheapestByCity.get(f.destinationCity);
+            if (!existing || f.price < existing.price) {
+              cheapestByCity.set(f.destinationCity, f);
+            }
+          }
+
+          // Sort by cheapest price, then take top N if configured
+          let sortedFlights = Array.from(cheapestByCity.values()).sort((a, b) => a.price - b.price);
+          const topN = hotelFilters.topDestinations;
+          if (topN) {
+            sortedFlights = sortedFlights.slice(0, topN);
+          }
+
+          const destinations = sortedFlights.map((f) => ({
+            city: f.destinationCity,
+            country: f.destinationCountry,
+            checkIn: f.outboundDate!,
+            checkOut: f.returnDate!,
+          }));
+
+          let totalHotelCount = 0;
+
+          const hotelTasks = destinations.map((dest) => async () => {
+            try {
+              const scrapedHotels = await this.hotelScraper.scrapeHotels(
+                dest.city,
+                dest.country,
+                dest.checkIn,
+                dest.checkOut,
+                search.passengers,
+                hotelFilters,
+              );
+
+              if (scrapedHotels.length > 0) {
+                const checkInDate = dest.checkIn;
+                const checkOutDate = dest.checkOut;
+                const nights = Math.max(1, Math.round(
+                  (new Date(checkOutDate).getTime() - new Date(checkInDate).getTime()) / (1000 * 60 * 60 * 24)
+                ));
+
+                const hotelRecords = scrapedHotels.map((h) => ({
+                  searchId,
+                  destinationCity: dest.city,
+                  destinationCountry: dest.country,
+                  name: h.name,
+                  pricePerNight: h.pricePerNight ?? Math.round(h.totalPrice / nights),
+                  totalPrice: h.totalPrice,
+                  currency: h.currency,
+                  rating: h.rating != null ? Math.round(h.rating * 10) : null,
+                  reviewCount: h.reviewCount ?? null,
+                  stars: h.stars ?? null,
+                  distanceFromCenter: h.distanceFromCenter ?? null,
+                  distanceKm: h.distanceKm != null ? Math.round(h.distanceKm * 1000) : null,
+                  breakfastIncluded: h.breakfastIncluded ? 1 : 0,
+                  imageUrl: h.imageUrl ?? null,
+                  bookingUrl: h.bookingUrl ?? null,
+                  checkInDate,
+                  checkOutDate,
+                  rawData: h as unknown as Record<string, unknown>,
+                }));
+
+                await this.db.insert(hotels).values(hotelRecords);
+                totalHotelCount += scrapedHotels.length;
+              }
+
+              await this.db
+                .update(searches)
+                .set({ hotelCount: totalHotelCount, updatedAt: new Date() })
+                .where(eq(searches.id, searchId));
+            } catch (err) {
+              console.error(`Hotel scraping failed for ${dest.city}:`, err);
+            }
+          });
+
+          await runWithConcurrency(hotelTasks, SCRAPE_CONCURRENCY, { min: 4000, max: 7000 });
+        } catch (hotelError) {
+          console.error("Hotel scraping phase failed:", hotelError);
+        }
       }
 
       // Analyze with Claude
@@ -282,7 +421,7 @@ export class SearchService {
 
   private async updateStatus(
     id: string,
-    status: "pending" | "scraping" | "analyzing" | "completed" | "failed",
+    status: "pending" | "scraping" | "scraping_hotels" | "analyzing" | "completed" | "failed",
   ) {
     await this.db
       .update(searches)

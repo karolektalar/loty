@@ -1,17 +1,23 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { serveStatic } from "hono/bun";
+import { existsSync } from "fs";
+import { join } from "path";
 import type { SearchService } from "./services/search.service";
 import type { AirportService } from "./services/airport.service";
+import type { HotelScraperService } from "./services/hotel-scraper.service";
 import { createSearchRoutes } from "./routes/search";
 import { createAirportRoutes } from "./routes/airports";
 import { createHistoryRoutes } from "./routes/history";
 import { createDestinationRoutes } from "./routes/destinations";
+import { createBookingRoutes } from "./routes/booking";
 import { AppError } from "./utils/errors";
 
 export interface AppServices {
   searchService: SearchService;
   airportService: AirportService;
+  hotelScraperService: HotelScraperService;
 }
 
 export function createApp(services: AppServices) {
@@ -71,8 +77,17 @@ export function createApp(services: AppServices) {
   api.route("/airports", createAirportRoutes(services.airportService));
   api.route("/history", createHistoryRoutes(services.searchService));
   api.route("/destinations", createDestinationRoutes());
+  api.route("/booking", createBookingRoutes(services.hotelScraperService));
 
   app.route("/api", api);
+
+  // Serve built frontend in production
+  const frontendPath = join(import.meta.dir, "../../frontend/dist");
+  if (existsSync(frontendPath)) {
+    app.use("/*", serveStatic({ root: frontendPath }));
+    // SPA fallback — serve index.html for all non-API, non-file routes
+    app.get("*", serveStatic({ root: frontendPath, path: "index.html" }));
+  }
 
   return app;
 }

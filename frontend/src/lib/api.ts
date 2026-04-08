@@ -1,4 +1,4 @@
-import type { ApiResponse, AirportInfo, FlightSearch, Flight, AiAnalysis, CreateSearchRequest, DestinationMap } from "@loty/shared";
+import type { ApiResponse, AirportInfo, FlightSearch, Flight, Hotel, AiAnalysis, CreateSearchRequest, DestinationMap } from "@loty/shared";
 
 const API_BASE = "/api";
 
@@ -56,6 +56,12 @@ export const searchApi = {
 
   getAnalysis: (id: string) =>
     fetchApi<AiAnalysis | null>(`/search/${id}/analysis`),
+
+  getHotels: async (id: string, params: { limit: number; offset: number }) => {
+    const qs = `limit=${params.limit}&offset=${params.offset}`;
+    const res = await fetchApi<Hotel[]>(`/search/${id}/hotels?${qs}`);
+    return res as typeof res & { total?: number };
+  },
 };
 
 export const airportsApi = {
@@ -66,6 +72,17 @@ export const airportsApi = {
 export const historyApi = {
   list: (limit = 20) =>
     fetchApi<FlightSearch[]>(`/history?limit=${limit}`),
+};
+
+export const bookingApi = {
+  getSessionStatus: () =>
+    fetchApi<{ hasSession: boolean }>("/booking/session"),
+
+  login: () =>
+    fetchApi<{ success: boolean }>("/booking/login", { method: "POST" }),
+
+  clearSession: () =>
+    fetchApi<{ success: boolean }>("/booking/session", { method: "DELETE" }),
 };
 
 export const destinationsApi = {

@@ -90,3 +90,15 @@
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
 }
+
+/* react-day-picker v9 — reset default variables */
+.rdp-root {
+  --rdp-accent-color: hsl(var(--primary));
+  --rdp-accent-background-color: hsl(var(--accent));
+  --rdp-day_button-border: none;
+  --rdp-selected-border: none;
+}
+
+.rdp-chevron {
+  fill: currentColor;
+}

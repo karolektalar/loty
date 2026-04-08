@@ -1,6 +1,6 @@
 import { serve } from "bun";
 import { db } from "./db";
-import { AirportService, FlightScraperService, ClaudeAnalysisService, SearchService } from "./services";
+import { AirportService, FlightScraperService, HotelScraperService, ClaudeAnalysisService, SearchService } from "./services";
 import { createApp } from "./app";
 
 const port = process.env.PORT || 3111;
@@ -9,12 +9,14 @@ console.log("Initializing services...");
 
 const airportService = new AirportService();
 const flightScraperService = new FlightScraperService();
+const hotelScraperService = new HotelScraperService();
 const claudeAnalysisService = new ClaudeAnalysisService();
-const searchService = new SearchService(db, flightScraperService, claudeAnalysisService);
+const searchService = new SearchService(db, flightScraperService, hotelScraperService, claudeAnalysisService);
 
 const app = createApp({
   searchService,
   airportService,
+  hotelScraperService,
 });
 
 console.log(`Starting server on port ${port}...`);

@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom"
-import { Loader2, CheckCircle2, AlertCircle, Search, Brain, Plane } from "lucide-react"
+import { Loader2, CheckCircle2, AlertCircle, Search, Brain, Plane, Hotel } from "lucide-react"
 import { motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -7,8 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { FlightTable } from "./FlightTable"
 import { FlightFilters } from "./FlightFilters"
+import { HotelTable } from "./HotelTable"
 import { AnalysisPanel } from "@/components/analysis/AnalysisPanel"
-import { useSearch, useFlights } from "@/hooks/useSearch"
+import { useSearch, useFlights, useHotels } from "@/hooks/useSearch"
 import { useSearchStore } from "@/stores/search"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
@@ -16,6 +17,7 @@ import { useState } from "react"
 const statusConfig = {
   pending: { color: "bg-muted text-muted-foreground", icon: Loader2, label: "Oczekuje", animate: true },
   scraping: { color: "bg-primary/10 text-primary", icon: Search, label: "Szukam lotów", animate: true },
+  scraping_hotels: { color: "bg-amber-500/10 text-amber-600", icon: Hotel, label: "Szukam hoteli...", animate: true },
   analyzing: { color: "bg-violet-500/10 text-violet-600", icon: Brain, label: "Analizuję", animate: true },
   completed: { color: "bg-success/10 text-success", icon: CheckCircle2, label: "Zakończono", animate: false },
   failed: { color: "bg-destructive/10 text-destructive", icon: AlertCircle, label: "Błąd", animate: false },
@@ -30,7 +32,7 @@ export function ResultsPage() {
   const { id } = useParams<{ id: string }>()
   const { data: searchResponse, isLoading } = useSearch(id)
   const searchData = searchResponse?.data
-  const [activeTab, setActiveTab] = useState<"flights" | "analysis">("flights")
+  const [activeTab, setActiveTab] = useState<"flights" | "hotels" | "analysis">("flights")
 
   const { filters, setPage } = useSearchStore()
 
@@ -44,8 +46,17 @@ export function ResultsPage() {
     searchData?.flightCount ?? 0
   )
 
+  const { data: hotelsResponse } = useHotels(
+    id,
+    { limit: 50, offset: 0 },
+    searchData?.hotelCount ?? 0
+  )
+
   const flights = flightsResponse?.data ?? []
   const totalFlights = (flightsResponse as any)?.total ?? 0
+  const hotelsList = hotelsResponse?.data ?? []
+  const totalHotels = (hotelsResponse as any)?.total ?? 0
+  const hasHotels = (searchData?.hotelCount ?? 0) > 0 || searchData?.hotelFilters?.enabled
 
   if (isLoading) {
     return (
@@ -77,7 +88,8 @@ export function ResultsPage() {
   const progress =
     searchData.status === "completed" ? 100
     : searchData.status === "failed" ? 100
-    : searchData.status === "analyzing" ? 75
+    : searchData.status === "analyzing" ? 85
+    : searchData.status === "scraping_hotels" ? 70
     : searchData.status === "scraping"
       ? searchData.totalPairs > 0
         ? 10 + Math.round((searchData.scrapedPairs / searchData.totalPairs) * 55)
@@ -177,6 +189,28 @@ export function ResultsPage() {
               />
             )}
           </button>
+          {hasHotels && (
+            <button
+              onClick={() => setActiveTab("hotels")}
+              className={cn(
+                "relative pb-3 text-sm font-medium transition-colors",
+                activeTab === "hotels" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Hotele
+              {totalHotels > 0 && (
+                <Badge variant="secondary" className="ml-2 border-0 bg-amber-500/10 text-amber-600 text-xs px-1.5 py-0">
+                  {totalHotels}
+                </Badge>
+              )}
+              {activeTab === "hotels" && (
+                <motion.div
+                  layoutId="tab-underline"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"
+                />
+              )}
+            </button>
+          )}
           <button
             onClick={() => isCompleted && setActiveTab("analysis")}
             disabled={!isCompleted}
@@ -240,6 +274,10 @@ export function ResultsPage() {
               )}
             </div>
           </div>
+        )}
+
+        {activeTab === "hotels" && (
+          <HotelTable hotels={hotelsList} />
         )}
 
         {activeTab === "analysis" && isCompleted && (

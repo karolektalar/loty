@@ -2,6 +2,18 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { searchApi } from "@/lib/api";
 import type { CreateSearchRequest } from "@loty/shared";
 
+export function useHotels(
+  id: string | undefined,
+  params: { limit: number; offset: number },
+  hotelCount: number,
+) {
+  return useQuery({
+    queryKey: ["hotels", id, params.limit, params.offset, hotelCount],
+    queryFn: () => searchApi.getHotels(id!, params),
+    enabled: !!id && hotelCount > 0,
+  });
+}
+
 export function useCreateSearch() {
   return useMutation({
     mutationFn: (data: CreateSearchRequest) => searchApi.create(data),

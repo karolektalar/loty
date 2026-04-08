@@ -17,6 +17,14 @@ export const createSearchSchema = z.object({
   departureTimeAfter: z.string().regex(timeRegex).optional(),
   arrivalTimeBefore: z.string().regex(timeRegex).optional(),
   passengers: z.number().int().min(1).max(9).default(1),
+  hotelFilters: z.object({
+    enabled: z.boolean(),
+    topDestinations: z.number().int().min(1).max(50).optional(),
+    minStars: z.number().int().min(1).max(5).default(4),
+    minRating: z.number().min(1).max(10).default(8.0),
+    maxDistanceKm: z.number().min(0.1).max(50).default(3),
+    breakfastIncluded: z.boolean().default(true),
+  }).optional(),
 }).refine(
   (data) => !((data.dateFrom && !data.dateTo) || (!data.dateFrom && data.dateTo)),
   { message: "dateFrom and dateTo must both be provided or both omitted" },

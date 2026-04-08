@@ -1,4 +1,4 @@
-export type SearchStatus = "pending" | "scraping" | "analyzing" | "completed" | "failed";
+export type SearchStatus = "pending" | "scraping" | "scraping_hotels" | "analyzing" | "completed" | "failed";
 export type SearchMode = "explore" | "destination";
 
 export interface FlightSearch {
@@ -20,6 +20,8 @@ export interface FlightSearch {
   status: SearchStatus;
   errorMessage: string | null;
   flightCount: number;
+  hotelCount: number;
+  hotelFilters: { enabled: boolean; topDestinations?: number; minStars?: number; minRating?: number; maxDistanceKm?: number; breakfastIncluded?: boolean } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,4 +39,12 @@ export interface CreateSearchRequest {
   departureTimeAfter?: string;
   arrivalTimeBefore?: string;
   passengers?: number;
+  hotelFilters?: {
+    enabled: boolean;
+    topDestinations?: number;
+    minStars?: number;
+    minRating?: number;
+    maxDistanceKm?: number;
+    breakfastIncluded?: boolean;
+  };
 }

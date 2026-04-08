@@ -44,6 +44,17 @@ export function createSearchRoutes(searchService: SearchService) {
     return c.json({ data: result.flights, total: result.total });
   });
 
+  // Get paginated hotels for a search
+  router.get("/:id/hotels", async (c) => {
+    const id = c.req.param("id");
+    const limit = Math.min(parseInt(c.req.query("limit") || "50"), 200);
+    const offset = parseInt(c.req.query("offset") || "0");
+
+    const result = await searchService.getSearchHotelsPaginated(id, { limit, offset });
+
+    return c.json({ data: result.hotels, total: result.total });
+  });
+
   // Get search analysis
   router.get("/:id/analysis", async (c) => {
     const id = c.req.param("id");
